@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:'Dancing Script', cursive;
+    background: linear-gradient(135deg, #ffd1dc, #ffe4e1);
+    transition: background 1.5s;
+}
+
+/* CARTA */
+.envelope {
+    width:200px;
+    height:130px;
+    background:#ff8fa3;
+    position:relative;
+    cursor:pointer;
+    border-radius:10px;
+}
+
+.flap {
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:#ff6b81;
+    clip-path: polygon(0 0, 100% 0, 50% 60%);
+    transform-origin: top;
+    transition: transform 1s;
+}
+
+.envelope.open .flap {
+    transform: rotateX(180deg);
+}
+
+/* CORAZÓN */
+.heart {
+    display:none;
+    position:relative;
+    width:120px;
+    height:120px;
+    background:red;
+    transform: rotate(-45deg);
+    animation: beat 1s infinite;
+    cursor:pointer;
+}
+
+.heart::before,
+.heart::after {
+    content:'';
+    position:absolute;
+    width:120px;
+    height:120px;
+    background:red;
+    border-radius:50%;
+}
+
+.heart::before { top:-60px; }
+.heart::after { left:60px; }
+
+@keyframes beat {
+    0%,100% { transform: scale(1) rotate(-45deg);}
+    50% { transform: scale(1.15) rotate(-45deg);}
+}
+
+/* MOÑO */
+.bow {
+    position:absolute;
+    top:-70px;
+    left:10px;
+    width:100px;
+    height:60px;
+    background:pink;
+    border-radius:30px;
+}
+
+.bow::before, .bow::after {
+    content:'';
+    position:absolute;
+    width:50px;
+    height:50px;
+    background:pink;
+    border-radius:50%;
+}
+
+.bow::before { left:-25px; }
+.bow::after { right:-25px; }
+
+.bow.fly {
+    animation: fly 1s forwards;
+}
+
+@keyframes fly {
+    to {
+        transform: translateY(-250px) rotate(720deg);
+        opacity:0;
+    }
+}
+
+/* MENSAJE */
+.message {
+    position:absolute;
+    color:white;
+    font-size:2.5rem;
+    opacity:0;
+    transition: opacity 2s;
+    text-align:center;
+    padding:20px;
+}
+
+.show { opacity:1; }
+
+/* CANVAS */
+canvas {
+    position:absolute;
+    top:0;
+    left:0;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+    .message { font-size:1.8rem; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- MÚSICA -->
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_115b9b2d58.mp3" type="audio/mp3">
+</audio>
+
+<div class="envelope" id="envelope">
+    <div class="flap"></div>
+</div>
+
+<div class="heart" id="heart">
+    <div class="bow" id="bow"></div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<div class="message" id="message">
+    Te amo mucho chinchulina ❤️
+</div>
+
+<script>
+const envelope = document.getElementById("envelope");
+const heart = document.getElementById("heart");
+const bow = document.getElementById("bow");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const message = document.getElementById("message");
+const music = document.getElementById("music");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let clicks = 0;
+
+/* ABRIR CARTA */
+envelope.addEventListener("click", () => {
+    envelope.classList.add("open");
+    music.play();
+
+    setTimeout(() => {
+        envelope.style.display = "none";
+        heart.style.display = "block";
+    }, 800);
+});
+
+/* INTERACCIÓN CORAZÓN */
+heart.addEventListener("click", () => {
+    clicks++;
+
+    if(clicks === 1){
+        bow.classList.add("fly");
+    }
+
+    if(clicks === 2){
+        startFireworks();
+    }
+});
+
+/* FUEGOS */
+let particles = [];
+
+function startFireworks(){
+    heart.style.display = "none";
+    document.body.style.background = "black";
+
+    setInterval(() => {
+        let x = Math.random() * canvas.width;
+        let y = Math.random() * canvas.height/2;
+
+        for(let i=0;i<100;i++){
+            particles.push({
+                x:x,
+                y:y,
+                angle: Math.random()*2*Math.PI,
+                speed: Math.random()*6+2,
+                life:100
+            });
+        }
+    },700);
+
+    animate();
+
+    setTimeout(()=>{
+        message.classList.add("show");
+    },2000);
+}
+
+function animate(){
+    ctx.fillStyle="rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach((p,i)=>{
+        p.x += Math.cos(p.angle)*p.speed;
+        p.y += Math.sin(p.angle)*p.speed;
+        p.life--;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fillStyle=`hsl(${Math.random()*360},100%,70%)`;
+        ctx.fill();
+
+        if(p.life<=0) particles.splice(i,1);
+    });
+
+    requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>
